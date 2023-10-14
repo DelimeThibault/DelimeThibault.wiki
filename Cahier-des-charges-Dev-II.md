@@ -35,7 +35,7 @@ Le produit est destiné à l’usage exclusif de Mme Durant. Elle sera donc la s
 
 * L’utilisateur doit pouvoir spécifier la liste des sites à surveiller et pouvoir modifier cette liste.
 
-* L’application doit pouvoir prendre en charge les différents types d’hébergement (Serveurs dédiés, VPS et autres hébergements de type Cloud)
+* L’application doit pouvoir prendre en charge les différents types d’hébergement (Serveurs dédiés, VPS et autres hébergements de type Cloud).
 
 * Chaque site doit être testé selon différentes méthodes : 
 
@@ -65,8 +65,10 @@ Elle souhaite également en + du Dashboard, avoir un outil en ligne de commande 
 
 ## 9.	Enveloppe budgétaire
 
+Le tarif horaire est de 20€/h.
+L'estimation du temps de développement du projet est d'environ 2 à 3 mois.
 
 
 ## 10.	Planification
 
-
+Des réunions sont planifiés toutes les 2 semaines avec Mme Durant.
