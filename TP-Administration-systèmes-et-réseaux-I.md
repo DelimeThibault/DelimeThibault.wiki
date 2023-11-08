@@ -32,7 +32,7 @@ Ethernet II est dans la couche **Liaison de données** qui est la **deuxième co
 
 ### 1. Quelle est la longueur de l'en-tête TCP ? Cette taille peut-elle varier ?
 ```[Header length : 32 bytes (8)```  
-La longueur minimal est de 20 octets (160 bits). Cette longueur est fixe. Mais elle peut augmenter en fonction de la présence et de la longueur des options. Mais la plupart des en-têtes TCP ont une longeur de base de 20 octets (32bits).
+La longueur minimal est de 20 octets (160 bits). Cette longueur est fixe. Mais elle peut augmenter en fonction de la présence et de la longueur des options. Mais la plupart des en-têtes TCP ont une longeur de base de 20 octets.
 
 ### 2. Certains numéros de ports utilisés ont-ils un usage particulier ?
 * **Port 80 (HTTP)** : Le port 80 est réservé pour le trafic HTTP (Hypertext Transfer Protocol), qui est le protocole standard utilisé pour les sites web. Les serveurs web utilisent ce port pour recevoir des requêtes HTTP et renvoyer des pages web.  
