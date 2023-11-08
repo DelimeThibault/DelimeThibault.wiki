@@ -21,6 +21,8 @@ Ethernet II est dans la couche **Liaison de données** qui est la **deuxième co
 
 # TP3 Découverte de TCP
 
+** TCP fait parti de la couche Transport du Modèle OSI (couche 4)
+
 ## 2. Découverte de l'en-tête TCP
 
 ### 2. Sur combien de bits est-il encodé ?
@@ -41,7 +43,7 @@ La longueur minimal est de 20 octets (160 bits). Cette longueur est fixe. Mais e
 * **Port 21 (FTP)** : Le port 21 est réservé pour le protocole FTP (File Transfer Protocol), qui est utilisé pour le transfert de fichiers entre des serveurs et des clients.  
 * **Port 22 (SSH)** : Le port 22 est souvent utilisé pour le protocole SSH (Secure Shell), qui permet un accès sécurisé à distance à des serveurs pour des tâches d'administration.  
 * **Port 53 (DNS)** : Le port 53 est réservé pour le protocole DNS (Domain Name System), qui est utilisé pour la résolution des noms de domaine en adresses IP.  
-* **Port 67 et 68 (DHCP)** : Les ports 67 et 68 sont utilisés pour le protocole DHCP (Dynamic Host Configuration Protocol), qui attribue des adresses IP dynamiques aux clients sur un réseau.
+* **Port 67 et 68 (DHCP)** : Les ports 67 (serveur) et 68 (client) sont utilisés pour le protocole DHCP (Dynamic Host Configuration Protocol), qui attribue des adresses IP dynamiques aux clients sur un réseau.
 
 ### 3. Il existe trois catégories de numéros de ports :  
 * **Ports bien connus (Well-Known Ports)** :  
@@ -96,7 +98,14 @@ Data Length + Header Length = taille total du segment TCP
 
 ### 2. Sur base de vos captures, listez les types de contenus véhiculés dans vos connexions TCP. Pourquoi ces applications utilisent-elles TCP ?
 
+* HTTP (port 80) / HTTPS (port 443) (web)
+* SMTP (port 25) (Mail)
+* FTP (port 21) (File)
+* SSH (port 22)
 
+### 3. Dans quel sens sont échangées les données lors d'une connexion TCP ?
+Le protocole TCP/IP s’appuie sur une liaison à trois voies pour établir une connexion entre un périphérique et un serveur, ce qui garantit que plusieurs connexions par socket TCP peuvent être transférées dans les deux sens simultanément. Le périphérique et le serveur doivent tous deux synchroniser et accuser réception des paquets avant le début de la communication, puis ils peuvent négocier, séparer et transférer les connexions par socket TCP.
 
+### 4. Filtre pour reconstituer tout le contenu applicatif d'une connexion TCP
 
-
+`tcp.stream eq 0`
