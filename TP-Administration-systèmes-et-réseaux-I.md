@@ -109,3 +109,37 @@ Le protocole TCP/IP s’appuie sur une liaison à trois voies pour établir une 
 ### 4. Filtre pour reconstituer tout le contenu applicatif d'une connexion TCP
 
 `tcp.stream eq 0`
+
+# TP4 : TCP, suite + UDP
+
+## 2. Échauffement
+
+### 1. Combien de connexions TCP sont contenues dans la trace ? (Utilisez le menu statistics => conversations)
+Il n'y a qu'une seul connexion TCP dans cette trace.
+
+### 2. Isolez la connexion débutant à la trame 1.
+* **Quel est son contenu ?**  
+Étant donnée le port de destination, qui est le port 80, le protocole utilisé est HTTP.
+
+* **Quels sont les numéros des trames débutant cette connexion (3 way handshake) ?**  
+1 : SYN
+2 : SYN-ACK
+3 : ACK
+
+### 3. Affichez les numéros de séquence et numéros d'ACK en tant que colonne. Pour cela, dans la fenêtre détaillant le contenu de la trame sélectionnée, cliquez sur le champ souhaité et choisissez "Apply as column".
+* **Quels sont les numéros de séquence utilisés dans la direction client => serveur ?**  
+726
+* ** Combien de données par segment ?**  
+0
+* **A quoi correspondent ces données ?**  
+/
+***
+* **Quels sont les numéros de séquence utilisés dans la direction serveur=> client?**  
+Le numéro varie entre 1449 à 20273
+* ** Combien de données par segment ?**  
+1448
+* **A quoi correspondent ces données ?**  
+Le port source du serveur : 80 => HTTP
+
+* **Quand les segments ACK sont-ils envoyés ?
+
