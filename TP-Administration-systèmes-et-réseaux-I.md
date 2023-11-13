@@ -289,3 +289,179 @@ UDP est utilisé dans des applications où une perte occasionnelle de données e
 
 ### Sur quoi se base Wireshark pour le filtre "Follow UDP stream" (clique droit sur une trame / suivre => flux UDP) ?
 Le filtre "Follow UDP Stream" de Wireshark est basé sur l'analyse des ports source et destination dans les trames UDP pour regrouper les trames associées à une même connexion et afficher le flux de données correspondant. Cela permet aux analystes réseau de mieux comprendre la communication entre deux parties sur le protocole UDP.
+
+# TP5
+
+## 2. DHCP : Analyse d'un échange DORA
+
+**Filtre pour DHCP : `bootp`**  
+
+### 1. Quelles sont les ports utilisés ? S'agit-il de TCP ou UDP ?
+Le port utilisé est le port 67 en source et 68 en destination.  
+Et l'inverse lors d'un broadcast (0.0.0.0 vers 255.255.255.255).  
+Le protocole utilisé par DHCP est UDP.  
+
+### 2.1 Indiquez l'adresse IP source et destination
+Dans "Internet Protocol Version 4" il y a l'adresse source et de destination.
+
+### 2.2 Indiquez l'adresse MAC source et l'adresse IP destination
+Dans "Ethernet II", il y a l'adresse MAC source et destination
+
+### 2.3 Indiquez la raison de l'utilisation d'adresse unicast ou broadcast
+
+**DHCP Discover (Découverte) :**
+* Adresse Utilisée : Broadcast.
+* Raison : Le client envoie une requête de découverte en broadcast pour informer tous les serveurs DHCP potentiels sur le réseau de sa présence et pour obtenir des offres d'adresses IP disponibles.
+
+**DHCP Offer (Offre) :**
+
+* Adresse Utilisée : Unicast.
+* Raison : Les serveurs DHCP répondent de manière unicast à la requête Discover du client, proposant des adresses IP spécifiques et d'autres informations de configuration.
+
+**DHCP Request (Requête) :**
+* Adresse Utilisée : Broadcast (pour informer tous les serveurs DHCP de la décision du client).
+* Raison : Le client, après avoir choisi une offre, envoie une requête en broadcast pour informer tous les serveurs DHCP de sa décision et pour éviter des conflits potentiels sur l'adresse IP attribuée.
+
+
+**DHCP Acknowledgment (ACK) :**
+* Adresse Utilisée : Unicast.
+* Raison : Le serveur DHCP envoie une réponse unicast au client pour confirmer que l'adresse IP a été attribuée avec succès. Cette communication unicast assure que seule la machine cliente concernée reçoit la confirmation.
+
+**En résumé, l'utilisation d'adresses unicast dans les phases Offer et ACK permet une communication point à point entre le client et le serveur DHCP. L'utilisation d'adresses broadcast dans les phases Discover et Request permet de diffuser des informations à tous les serveurs DHCP potentiels sur le réseau, garantissant ainsi une découverte et une coordination efficaces.**
+
+### 3. Est-ce que le client avait une adresse IP préalable ?
+Étant donné que l'adresse source des requêtes DHCP Discover et Request on une adresse IP source 0.0.0.0
+
+### 4. Quelle adresse IP est attribuée au client ? Pour combien de temps ?
+L'adresse IP attribuée au client est 192.168.0.10.  
+Dans DHCP => Renewal Time Value : (1800s) 30 minutes
+
+### 5. Est-ce que le client souhaite obtenir d'autres informations qu'une adresse IP ?
+Dans DHCP => Parameter Request List :
+* Subnet Mask
+* Router
+* Domain Name Server
+* Network time Protocol Servers
+
+### 6. Outre l'adresse IP, quelles informations le serveur transmet-il au client ?
+
+* Passerelle par défaut (Default Gateway) : L'adresse IP du routeur ou de la passerelle par défaut que le client doit utiliser pour accéder à des réseaux en dehors du sien.
+
+* Serveurs DNS (Domain Name System) : Les adresses IP des serveurs DNS que le client peut utiliser pour résoudre les noms de domaine en adresses IP.
+
+* Serveurs WINS (Windows Internet Name Service) : Les adresses IP des serveurs WINS, utilisés pour la résolution de noms NetBIOS dans les environnements Windows.
+
+* Masque de sous-réseau (Subnet Mask) : La valeur du masque de sous-réseau qui détermine le réseau auquel appartient l'adresse IP attribuée.
+
+* Durée du bail (Lease Time) : La période pendant laquelle le client est autorisé à utiliser l'adresse IP attribuée avant de devoir renouveler le bail.
+
+* Serveur NTP (Network Time Protocol) : L'adresse IP du serveur NTP que le client peut utiliser pour synchroniser son horloge avec le temps du réseau.
+
+* Domaine DNS (Domain Name) : Le nom de domaine auquel le client appartient.
+
+* Autres options DHCP : Il existe de nombreuses autres options que le serveur DHCP peut transmettre, telles que des paramètres de configuration spécifiques au client, des informations d'identification, etc. Ces options sont définies par les spécifications DHCP et peuvent varier en fonction des besoins du réseau.
+
+## 3. DNS Premières observations
+
+**Le DNS permet la résolution de noms de domaines en adresses IP.**
+
+### 1. Quels sont les champs de l'en-tête DNS ?
+* ID (Identification) : L'identifiant de transaction de 16 bits qui identifie la réponse et correspond à l'identifiant de la requête associée. Il est généré par le client pour faire correspondre les réponses aux requêtes.
+
+* Flags : Les flags sont des indicateurs binaires décrivant le type et l'état de la réponse.
+
+* Questions : Indique le nombre de questions incluses dans la réponse DNS.
+
+* Answer RRs (Answer Resource Records) : Indique le nombre de ressources de réponse incluses dans la réponse DNS.
+
+* Authority RRs (Authority Resource Records) :  Indique le nombre d'enregistrements d'autorité inclus dans la réponse DNS.
+
+* Additional RRs (Additional Resource Records) : Indique le nombre d'enregistrements d'informations supplémentaires inclus dans la réponse DNS.
+
+* Queries : Indique les informations sur la question posée.
+
+* Answers : Indique les informations sur les enregistrements de réponse.
+
+### 2. Le DNS fonctionne-t-il au dessus de TCP ou d'UDP ? Pouvez-vous expliquer pourquoi ?
+Le DNS utilise UDP pour des requêtes rapides et légères, tandis que TCP est utilisé pour des réponses plus importantes qui dépassent la taille maximale autorisée par UDP. Le choix entre UDP et TCP dépend de la nature de la requête DNS et des exigences de la transaction.
+
+### 3. Quel(s) numéro(s) de port sont utilisés par le DNS ?
+Le port UDP 53 est utilisé pour la majorité des transactions DNS, tandis que le port TCP 53 est utilisé lorsque des réponses plus importantes nécessitent une communication fiable. 
+
+### 4.1 A qui est envoyée la requête DNS ?
+Adresse IP destination => Internet Protocol Version 4
+
+### 4.2 Dans quel domaine se situe cette machine ?
+Domain Name System => Queries
+
+## 4. Résolveur DNS
+
+### 1.1 Comment votre machine sait-elle quel serveur DNS contacter ?
+* La configuration du serveur DNS auquel votre machine doit envoyer des requêtes DNS est généralement définie soit manuellement par l'utilisateur, soit automatiquement via DHCP lors de la connexion au réseau.
+
+* Résolution hiérarchique : Si votre machine ne peut pas obtenir d'informations de configuration DNS à partir de la configuration manuelle ou de la configuration DHCP, elle peut utiliser un processus de résolution hiérarchique. Elle peut d'abord consulter les serveurs DNS racines, puis les serveurs DNS de premier niveau (TLD), et ainsi de suite jusqu'à atteindre le serveur DNS responsable du domaine spécifique dans la requête DNS.
+
+### 1.2 Pouvez-vous modifier cette configuration sur Windows ?
+**Via l'interface graphique :**  
+
+* Ouvrez le "Centre Réseau et partage" à partir du Panneau de configuration.
+* Cliquez sur la connexion réseau active.
+* Dans la fenêtre de statut, cliquez sur "Propriétés".
+* Sélectionnez "Protocole Internet version 4 (TCP/IPv4)" dans la liste.
+* Cliquez sur "Propriétés".
+* Choisissez "Utiliser les adresses de serveurs DNS suivantes" et entrez les adresses IP des serveurs DNS que vous souhaitez utiliser.
+* Cliquez sur "OK" pour appliquer les modifications.
+
+** Via la ligne de commande (cmd)**  
+
+* Pour voir la configuration DNS actuelle : `ipconfig /all`
+* Pour changer le serveur DNS : `netsh interface ipv4 add dns "Nom de l'interface" adresse_dns_index`  
+Remplacez "Nom de l'interface" par le nom de votre interface réseau (comme "Ethernet" ou "Wi-Fi") et "adresse_dns_index" par l'adresse IP du serveur DNS.
+
+### 1.3 Et sur Linux ?
+
+* Ouvrez le fichier /etc/resolv.conf avec un éditeur de texte en utilisant des privilèges d'administrateur. `sudo nano /etc/resolv.conf`
+* Modifiez les lignes nameserver pour inclure les adresses IP des serveurs DNS que vous souhaitez utiliser.
+* Enregistrez et fermez le fichier.
+
+### 1.4 Et sur Mac ?
+**Via l'interface graphique :**
+* Cliquez sur l'icône Apple dans le coin supérieur gauche et sélectionnez "Préférences Système".
+* Accédez à "Réseau".
+* Sélectionnez la connexion réseau active (Wi-Fi ou Ethernet) dans la liste de gauche.
+* Cliquez sur "Avancé" en bas à droite.
+* Accédez à l'onglet "DNS".
+* Ajoutez ou modifiez les adresses IP des serveurs DNS dans la liste.
+* Cliquez sur "OK" pour appliquer les modifications.
+
+** Via la ligne de commande (cmd) :** 
+* Voir la configuration actuelle : `networksetup -getdnsservers Wi-Fi`
+* Modifier les serveurs DNS : `sudo networksetup -setdnsservers Wi-Fi 8.8.8.8 8.8.4.4`
+**Remplacez "Wi-Fi" par le nom de votre interface réseau (par exemple, "Ethernet" ou "Wi-Fi").**
+
+### 3. Sur Linux, observez les fichiers `/etc/hosts`, `etc/host.conf` et `etc/resolv.conf`. À quoi sert chaque fichier ?
+**1. `/etc/hosts` :**
+* **Le fichier /etc/hosts est utilisé pour associer des adresses IP à des noms d'hôte. Chaque ligne du fichier mappe une adresse IP à un nom d'hôte.**
+* Voici à quoi ressemble le fichier : `127.0.0.1 localhost   192.168.1.1 mycomputer`
+* `127.0.0.1 localhost` : Cela mappe l'adresse IP 127.0.0.1 (localhost) au nom d'hôte "localhost". Cette ligne est essentielle pour les communications locales.
+* `192.168.1.1 mycomputer` : Cela mappe l'adresse IP 192.168.1.1 au nom d'hôte "mycomputer". Vous pouvez ajouter d'autres entrées similaires pour d'autres machines de votre réseau local.
+
+**2. `/etc/host.conf` :**
+* **Le fichier `/etc/host.conf` est utilisé pour configurer la résolution des noms d'hôte.**
+* Voici à quoi ressemble le fichier : `order hosts, bind` 
+* `order hosts, bind` : Cette ligne spécifie l'ordre dans lequel les sources de résolution de noms d'hôte doivent être consultées. Dans cet exemple, il recherche d'abord dans le fichier `/etc/hosts (hosts)` et ensuite dans les serveurs DNS configurés dans `/etc/resolv.conf (bind)`.
+
+**3. `/etc/resolv.conf`:**
+* **Le fichier /etc/resolv.conf est utilisé pour configurer les paramètres de résolution DNS.**
+* Voici à quoi ressemble une configuration typique dans le fichier `/etc/resolv.conf` : `nameserver 8.8.8.8   nameserver 8.8.4.4`
+* `nameserver 8.8.8.8` : Cette ligne indique l'adresse IP du serveur DNS à utiliser pour la résolution des noms. Dans cet exemple, il utilise les serveurs DNS de Google.
+* `nameserver 8.8.4.4` : C'est une autre entrée de serveur DNS de secours. Si la première échoue, le système essaiera le suivant.
+
+
+
+
+
+
+
+
+
