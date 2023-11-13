@@ -134,12 +134,158 @@ Il n'y a qu'une seul connexion TCP dans cette trace.
 * **A quoi correspondent ces données ?**  
 /
 ***
-* **Quels sont les numéros de séquence utilisés dans la direction serveur=> client?**  
+* **Quels sont les numéros de séquence utilisés dans la direction serveur => client ?**  
 Le numéro varie entre 1449 à 20273
-* ** Combien de données par segment ?**  
+* **Combien de données par segment ?**  
 1448
 * **A quoi correspondent ces données ?**  
 Le port source du serveur : 80 => HTTP
 
-* **Quand les segments ACK sont-ils envoyés ?
+* **Quand les segments ACK sont-ils envoyés ? **  
+Lorsqu'un dispositif reçoit des données TCP, il envoie un segment ACK pour informer l'émetteur que les données ont été reçues avec succès. Cela peut se produire après la réception d'un segment de données ou d'une série de segments.
 
+### 4. Comment évolue la taille de la fenêtre 
+* **Client => Serveur**  
+Elle augmente au fur et à mesure : de 1449 à 52224.
+* **Serveur => Client**  
+Elle est identique : 7296.
+
+### 5. Comment se termine la connexion TCP ? Donnez le numéro de la/les trames impliquée(s).
+* Correctement. Il y a bien un FIN | FIN-ACK | ACK.
+* Les 3 trames sont la 38, 39 et 40ème.
+
+## 3. Retransmissions (Voir dans SEQ/ACK analysis)
+### 1.1 Sur quoi se base Wireshark pour identifier qu'une trame est une retransmission TCP ?
+Wireshark se base sur le numéro de séquence (SEQ) et le numéro d'acquittement (ACK). 
+
+### 1.2 Que signifie le RTO indiqué ?
+Le RTO est le Retransmission TimeOut. Le RTO représente la durée pendant laquelle un émetteur attend une confirmation (ACK) après l'envoi d'un segment avant de considérer que le segment a été perdu et de le retransmettre.
+
+### 1.3 Comment évolue-t'il au fur et à mesure des retransmissions ?
+Il augmente progressivement.  
+Pour la 2ème trace : 0.206000000 seconds  
+Pour la 3ème trace : 0.806000000 seconds  
+Pour la 4ème trace : 2.006000000 seconds  
+Pour la 5ème trace : 4.406000000 seconds  
+Pour la 6ème trace : 9.211000000 seconds
+
+### 1.4 Quel type de problème semble indiquer cette trace ?
+Probablement : (pas sûr)
+
+* Délais d'attente (Timeouts) : Des délais d'attente récurrents ou des segments de retransmission après expiration du RTO peuvent indiquer des problèmes de latence réseau ou des défaillances de communication.  
+* Retransmissions fréquentes : Si vous observez de nombreux segments marqués comme des retransmissions, cela pourrait indiquer des problèmes de perte de paquets ou de congestion réseau.
+
+### 2.1 Combien y a-t'il de segments identiques ?
+Il y a 5 segments identiques. (quand le SEQ et ACK sont identiques => segments identiques).
+
+### 2.2 Pourquoi y a-t'il duplication d'ACK ?
+Retransmissions : Dans votre capture, la trame 8 est marquée comme une "Fast Retransmission". Cela suggère que l'émetteur a retransmis rapidement le segment, probablement en réaction à la détection d'une perte de paquets. Les ACK dupliqués peuvent être liés à cette retransmission.
+
+### 2.3 Le problème finit-il par se résoudre ?
+Oui car la dernière trame a pu être envoyé sans erreur.
+
+### 2.4 Comment s'appelle le mécanisme montré dans cette trace ?
+Le mécanisme de Fast Retransmission vise à améliorer l'efficacité de la retransmission dans des situations où une perte de paquets est probable, sans attendre le délai de temporisation complet. Cela peut contribuer à réduire les délais liés à la retransmission en cas de pertes de paquets isolées.
+
+### 2.5 Quelle est la différence entre ce scénario et le précédent ?
+* La trace précédente utilise le mécanisme de TCP Retransmission  
+Cause : Ces trames sont marquées comme des "TCP Retransmission", indiquant qu'il s'agit d'une retransmission standard de segments.
+
+Déclenchement : Généralement déclenchée lorsque le délai de temporisation (RTO - Retransmission TimeOut) expire, signalant que l'émetteur n'a pas reçu d'ACK pour le segment dans un délai donné.  
+
+* La trace actuelle utilise le mécanisme Fast Retransmission :  
+Cause : La trame est marquée comme une "Fast Retransmission", indiquant que le mécanisme a été déclenché rapidement en réponse à un problème perçu.  
+
+Déclenchement : Généralement déclenchée lorsque le récepteur détecte des paquets hors séquence, signalant potentiellement une perte de paquets.
+
+### Conclusion :
+* La Fast Retransmission intervient rapidement en réponse à une détection précoce de problème (par exemple, paquets hors séquence), tandis que la TCP Retransmission intervient après expiration du délai de temporisation.
+
+* La Fast Retransmission vise à accélérer la retransmission, tandis que la TCP Retransmission suit un mécanisme plus conventionnel.
+
+**En résumé, la Fast Retransmission est généralement plus proactive et rapide, tandis que la TCP Retransmission suit un calendrier plus traditionnel basé sur les délais de temporisation.**
+
+### Filtres wireshark
+* Segments retransmis : `tcp.analysis.retransmission`
+* Segments perdus : `tcp.analysis.lost_segment`
+* Segments dupliqué : `tcp.analysis.duplicate_ack`
+
+## 4. Options TCP
+**MSS (Maximum Segment Size) :**
+* Signification : Indique la taille maximale du segment (en octets) que l'émetteur est prêt à accepter. 
+* Utilité : Permet d'optimiser la transmission de données en spécifiant la taille maximale des segments qui peuvent être envoyés sur le réseau.
+* Filtre Wireshark : `tcp.options.mss`
+* Utilisation : `tcp.options.mss == 1460` (Remplacez 1460 par la taille MSS que vous recherchez)
+
+**SACK (Selective Acknowledgment) :**  
+* Signification : Permet au récepteur d'indiquer sélectivement quels segments spécifiques ont été reçus avec succès. 
+* Utilité : Améliore l'efficacité de la récupération des pertes de paquets en informant l'émetteur des segments manquants.
+* Filtre Wireshark : `tcp.options.sack`
+* Utilisation : Affichera tous les segments qui utilisent SACK.
+
+**Timestamp :**  
+* Signification : Fournit un champ de timestamp qui peut être utilisé pour synchroniser les horloges entre les systèmes et mesurer les délais.
+* Utilité : Aide à mesurer le temps écoulé entre l'envoi et la réception des segments, facilitant la gestion du contrôle de flux et de congestion.
+* Filtre Wireshark : `tcp.options.timestamp`
+* Utilisation : Affichera tous les segments qui utilisent la marque de temps.
+
+**No OP (No Operation) :**  
+* Signification : Marque une option "No Operation" dans l'en-tête TCP, n'ayant aucune fonction particulière.
+* Utilité : Peut être utilisé pour remplir l'en-tête avec des options de manière à atteindre une taille spécifique.
+* Filtre Wireshark : `tcp.options.noop`
+* Utilisation : Affichera tous les segments qui incluent l'option No Operation.
+
+**Window Scale :**  
+* Signification : Permet d'ajuster la taille de la fenêtre de réception annoncée dans les segments TCP en utilisant une échelle.
+* Utilité : Permet d'optimiser l'utilisation de la fenêtre de réception dans des environnements réseau à haute latence ou à bande passante élevée.
+* Filtre Wireshark : `tcp.options.wscale`
+* Utilisation : Affichera tous les segments qui utilisent l'option Window Scale.
+
+## 5. Découverte d'UDP
+**Pour chaque champ ou flag :**  
+
+### 1. Quel est son nom ?
+UDP : User Datagram Protocol
+
+### 2. Sur combien de bits est-il encodé ?
+L'entête UDP (User Datagram Protocol) a une taille fixe de 8 octets, soit `8 octets × 8 bits/octet = 64 bits`.  
+Cela inclut les champs tels que le port source, le port destination, la longueur et la somme de contrôle.
+
+### 3. Donnez quelques exemples de valeur sur ce champ
+* Port Source (Source Port) : 12345
+* Port Destination (Destination Port) : 54321
+* Longueur (Length) : 60 octets
+* Somme de Contrôle (Checksum) : 0x7a3f
+
+### Comparaison entre l'en-tête TCP et UDP
+
+* En-tête TCP :  
+<img width="586" alt="Screenshot 2023-11-13 at 12 21 10" src="https://github.com/DelimeThibault/DelimeThibault/assets/73597301/84f287c4-5b30-4a93-83f0-43b8c2b34619">
+
+* En-tête UDP :  
+<img width="397" alt="Screenshot 2023-11-13 at 12 21 20" src="https://github.com/DelimeThibault/DelimeThibault/assets/73597301/9648ee43-7a70-43a5-aaa2-c410156448e1">
+
+* Connection-oriented vs Connectionless:
+TCP est un protocole orienté connexion. Il établit une connexion avant d'envoyer des données et garantit la livraison des données dans l'ordre.
+UDP est un protocole sans connexion. Il envoie simplement des datagrammes sans établir de connexion préalable, et il n'assure pas la livraison ou l'ordre des datagrammes.
+
+* Contrôle de flux et de congestion :
+TCP utilise des mécanismes de contrôle de flux et de congestion pour réguler le flux de données et éviter la saturation du réseau.
+UDP n'a pas de mécanismes intégrés de contrôle de flux et de congestion.
+
+* Taille de l'en-tête :
+L'en-tête TCP est plus grand en raison de ses fonctionnalités supplémentaires, comme le suivi des numéros de séquence, les bits de contrôle, les options, etc.
+L'en-tête UDP est plus court et plus simple.
+
+* Fiabilité :
+TCP garantit la fiabilité et l'ordre des données en utilisant des mécanismes de retransmission, d'acquittement et de contrôle de flux.
+UDP n'offre aucune garantie de fiabilité ou d'ordre des datagrammes.
+
+* Utilisation typique :
+TCP est souvent utilisé pour des applications nécessitant une communication fiable et ordonnée, telles que les transferts de fichiers, les connexions Web (HTTP), etc.
+UDP est utilisé dans des applications où une perte occasionnelle de données est acceptable, comme les flux multimédias en streaming, les jeux en ligne, etc.  
+
+**En résumé, TCP offre des fonctionnalités avancées pour assurer une communication fiable, tandis qu'UDP est plus léger et adapté aux applications où la perte occasionnelle de données n'est pas critique.**
+
+### Sur quoi se base Wireshark pour le filtre "Follow UDP stream" (clique droit sur une trame / suivre => flux UDP) ?
+Le filtre "Follow UDP Stream" de Wireshark est basé sur l'analyse des ports source et destination dans les trames UDP pour regrouper les trames associées à une même connexion et afficher le flux de données correspondant. Cela permet aux analystes réseau de mieux comprendre la communication entre deux parties sur le protocole UDP.
