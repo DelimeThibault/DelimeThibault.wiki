@@ -457,11 +457,87 @@ Remplacez "Nom de l'interface" par le nom de votre interface réseau (comme "Eth
 * `nameserver 8.8.8.8` : Cette ligne indique l'adresse IP du serveur DNS à utiliser pour la résolution des noms. Dans cet exemple, il utilise les serveurs DNS de Google.
 * `nameserver 8.8.4.4` : C'est une autre entrée de serveur DNS de secours. Si la première échoue, le système essaiera le suivant.
 
+## 5. L'outil Dig
 
+**Le logiciel Dig permet de faire des requêtes DNS à un résolveur DNS.  
+Par exemple : `dig @<serveur> -t <type> <nom>` :  
+* `<serveur>` : l'adresse IP ou le nom d'un serveur de nom d'un résolveur.
+* `<type>` : le type de Ressource demandé (A pour IPV4, AAAA pour IPV6, MX pour le serveur mail).
+* `<nom>` : le nom de domaine pleinement qualifié de la machine dont on recherche l'IP.
 
+### 1.1 Sur une machine Linux, ouvrez un terminal, et essayez d'envoyer une requête DNS pour obtenir l'adresse IP (v4 et v6) des serveurs web www.ephec.be, www.facebook.com, www.google.be, www.whitehouse.gov, ainsi que l'adresse IP du serveur mail de ephec.be.
 
+* Pour www.ephec.be : `dig A www.ephec.be` (pas d'adresse IPv6)
+* Pour www.facebook.com : `dig A www.facebook.com` et `dig AAAA www.facebook.com`
+* Pour www.google.be : idem
+* L'adresse IP du serveur mail de ephec.be : `dig mx ephec.be`
 
+### 1.2 Explication détaillée de chaque ligne :
+* Opcode et status : L'opcode (opération code) est "QUERY", indiquant une requête. Le statut est "NOERROR", ce qui signifie que la requête a réussi sans erreur.
 
+* ID : Un identifiant numérique unique pour cette requête DNS.
 
+* Flags : qr (QR bit) est à 1, indiquant une réponse. rd (Recursion Desired) est à 1, indiquant que le serveur DNS doit effectuer une recherche récursive.
 
+* Sections : Il y a une QUESTION SECTION, une réponse (ANSWER), pas d'autorité (AUTHORITY), et une section ADDITIONAL.
 
+* OPT PSEUDOSECTION : Indique que des options étendues (EDNS) sont utilisées.
+
+* QUESTION SECTION : La requête porte sur le nom de domaine [www.google.be](http://www.google.be/) et est de type AAAA (IPv6).
+
+* ANSWER SECTION : Fournit la réponse à la requête, indiquant que [www.google.be](http://www.google.be/) a l'adresse IPv6 2a00:1450:400e:811::2003.
+
+* Query time : Temps nécessaire pour obtenir une réponse du serveur DNS (47 millisecondes dans cet exemple).
+
+* SERVER : Indique l'adresse IP et le port du serveur DNS qui a répondu à la requête (212.224.129.90#53).
+
+* WHEN : Indique le moment où la requête a été effectuée.
+
+* MSG SIZE rcvd : Taille du message reçu (70 octets dans cet exemple).
+
+### 1.3 Quel est le résolveur DNS qui fournit la réponse ? (pour google)
+`;; SERVER: 212.224.129.90#53(212.224.129.90)`
+
+### 1.4 Les informations sont-elles véhiculées par dessus TCP ou par dessus UDP ?
+
+Par défaut : UDP
+On peut le voir à la ligne `;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 4096`
+
+### 2. Quelle réponse obtenez)vous lorsque vous invoquez `Dig` sans nom de domaine en paramètre ?
+La commande dig sans spécifier de nom de domaine effectue une requête pour les serveurs racines du DNS et affiche les informations associées à cette requête dans la sortie.
+* La requête commence par interroger les serveurs racines du DNS (a.root-servers.net. à m.root-servers.net.).
+
+* Ensuite, la requête est dirigée vers les serveurs de noms du domaine national de premier niveau (TLD) ".be." (a.nsset.be. à z.nsset.be.).
+
+* Des informations sur les signatures numériques (RRSIG) et les clés DNSSEC sont également incluses dans la réponse pour assurer l'intégrité et l'authenticité des données.
+
+* La requête est ensuite envoyée aux serveurs de noms du domaine spécifique "ephec.be." (ns1.belnet.be., ns2.belnet.be., ns3.belnet.be.).
+
+* Des informations sur les enregistrements DNSSEC sont à nouveau incluses pour ce domaine spécifique.
+
+* Finalement, la requête atteint le serveur de noms du sous-domaine "[www.ephec.be](http://www.ephec.be/)." (ns1.belnet.be.).
+
+* La réponse finale indique que l'adresse IP associée à [www.ephec.be](http://www.ephec.be/) est 185.162.31.218.
+
+**Étape 1 - Serveurs Racines :**
+* Domaine: "."
+* Serveurs DNS ayant autorité: a.root-servers.net., b.root-servers.net., ..., m.root-servers.net.
+
+**Étape 2 - TLD ".be." :**
+* Domaine: ".be."
+* Serveurs DNS ayant autorité: a.nsset.be., b.nsset.be., c.nsset.be., d.nsset.be., y.nsset.be., z.nsset.be.
+
+**Étape 3 - Domaine "ephec.be." :**
+* Domaine: "ephec.be."
+* Serveurs DNS ayant autorité: ns1.belnet.be., ns2.belnet.be., ns3.belnet.be.
+
+**Étape 4 - Sous-domaine "[www.ephec.be](http://www.ephec.be/)." :**
+* Domaine: "[www.ephec.be](http://www.ephec.be/)."
+* Serveur DNS ayant autorité: ns1.belnet.be.
+
+### 4. Le protocole DNS peut être utilisé au dessus d'UDP ou de TCP. Beaucoup de serveurs DNS préfèrent utiliser UDP car il consomme moins de ressources sur le serveur. Cependant, TCP est utile
+lorsqu'une réponse de taille conséquente est attendue. Vous pouvez forcer dig à utiliser tcp en utilisant dig +tcp. Utilisez UDP puis TCP pour faire une requête à un des serveurs racine. Quel
+protocole est le plus rapide? (Conseil : Utilisez la commande time)
+
+TCP est un peu plus rapide.
