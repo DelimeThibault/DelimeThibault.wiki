@@ -292,6 +292,8 @@ Le filtre "Follow UDP Stream" de Wireshark est basé sur l'analyse des ports sou
 
 # TP5
 
+**Le protocole applicatif utilise UDP**
+
 ## 2. DHCP : Analyse d'un échange DORA
 
 **Filtre pour DHCP : `bootp`**  
