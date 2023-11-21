@@ -543,3 +543,133 @@ lorsqu'une réponse de taille conséquente est attendue. Vous pouvez forcer dig 
 protocole est le plus rapide? (Conseil : Utilisez la commande time)
 
 TCP est un peu plus rapide.
+
+# TP6
+
+## 2. Démarrage et observation du réseau GNS3
+
+### 1.1 Y a-t'il des adresses IP attribuées ? A qui et quelles sont-elles ?
+Les serveurs à droites sont configurés en IP statiques ainsi que le router RT-01
+Les postes clients à gauches sont en DHCP.
+
+### 1.2 Qu'en est-il de la connectivité Internet (ex: ping 8.8.8.8) ?
+Les serveurs peuvent le faire mais les postes clients ne peuvent pas car la connexion DHCP ne fonctionne pas
+
+### 2. Est-ce que la résolution DNS fonctionne (ex; ping www.google.com) ?
+Impossible partout.
+
+## 3. Configuration du DHCP
+
+Sur le serveur DHCP il y a dhcp daemon d'installé. Il faut le configurer.
+
+mettre : 
+```
+authoritative; # Le serveur est l'autorité finale pour attribuer les ad IP. Si un autre serveur DHCP apparait sur le réseau, votre serveur sera considéré comme le seul maitre en charge de l'attribution des adresses.
+default-lease-time 7200; # Définit la durée par défaut d'un bail (allocation d'IP) en secondes. => 2h.
+max-lease-time 7200; # idem mais la durée max aussi = à 2h.
+subnet 192.168.0.0 netmask 255.255.255.0 { # Définit un sous-réseau avec l'adresse IP et un masque de sous-réseau.
+        option routers 192.168.0.254; # Adresse du routeur par défaut pour ce sous-réseau.
+        option subnet-mask 255.255.255.0; # Masque de sous-réseau pour le sous-réseau.
+        range 192.168.0.10 192.168.0.100; # Plage d'ad IP que va fournir le serveur DHCP.
+        option domain-name "woodytoys.lab"; # Le nom de domaine que les clients utiliseront.
+}
+```
+
+**Dans le fichier /etc/dhcp/dhcpd.conf**
+
+Pour démarrer le service : 
+**`dhcpd -cf /etc/dhcp/dhcpd.conf`**
+ou alors utiliser systemV pour la gestion des services 
+**`service isc-dhcp-server start/stop/status`**
+
+Pour vérifier si le serveur DHCP fonctionne bien :
+* `ps -A` sur le serveur pour vérifier la présence du processus dhcpd
+
+**Pour vérifier l'adresse IP `ifconfig eth0`**  
+
+Relancez une demande de bail DHCP sur le poste du directeur avec les commandes :  
+* `dhclient -r` (release du bail DHCP déjà reçu)
+* **`dhclient` (demande d'un nouveau bail DHCP)**
+
+## 4. Résolveur DNS
+
+* Configurer le serveur DNS dans le fichier `etc/bind/named.conf`  
+```
+options {
+        directory "/var/cache/bind";
+
+        allow-recursion {
+                192.168.0.0/24;
+                127.0.0.1/32;
+        };
+
+        // Configure the IPs to listen on here.
+        listen-on port 53 { any; };
+        listen-on-v6 { none; };
+
+        pid-file "/var/run/named/named.pid";
+        allow-transfer { none; };
+
+};
+
+zone "." IN {
+        type hint;
+        file "/usr/share/dns/root.hints";
+};
+
+zone "localhost" IN {
+        type master;
+        file "db.local";
+        allow-update { none; };
+        notify no;
+};
+
+zone "127.in-addr.arpa" IN {
+        type master;
+        file "db.127";
+        allow-update { none; };
+        notify no;
+};
+
+logging {
+        channel "misc" {
+            file "/var/log/named/misc.log" versions 4 size 4m;
+            print-time YES;
+            print-severity YES;
+            print-category YES;
+        };
+        channel "query" {
+            file "/var/log/named/query.log" versions 4 size 4m;
+            print-time YES;
+            print-severity NO;
+            print-category NO;
+        };
+        category default {
+            "misc";
+        };
+        category queries {
+            "query";
+        };
+};
+```
+* **Lancer le service `named -g`** ou le systemV `service named start`(systemV ne fonctionne pour le DNS perso)
+* Tester à partir d'un poste client : `dig @<IP bind> www.google.com` par ex : `dig @192.168.0.1 www.google.com`
+* Ajouter le résolveur dans le dhcpd `/etc/dhcp/dhcpd.conf` et ajouter `option domain-name-server 192.168.0.1` (qui est l'adresse du résolveur DNS)
+
+## Fonctionnement de BIND
+
+* 1. Interrogation des Serveurs Racines
+* 2. Réponse des Serveurs Racines 
+* 3. Interrogation des Serveurs de Domaine de Premier Niveau (TLD)
+* 4. Réponse des Serveurs de Domaine de Premier Niveau (TLD)
+* 5. Interrogation des Serveurs Autoritaires du Domaine
+* 6. Réponse des Serveurs Autoritaires du Domaine
+
+### Informations Utilisées par BIND :
+Pour effectuer ces opérations, BIND utilise plusieurs informations :
+
+* Liste des Serveurs Racines : Une liste préconfigurée d'adresses IP des serveurs racines.
+* Cache DNS : BIND maintient un cache local des réponses DNS précédemment obtenues. Cela permet de réduire le temps de résolution en évitant de refaire des requêtes pour des informations récemment consultées.
+* Enregistrements NS (Name Server) : Ces enregistrements indiquent quels serveurs DNS sont autoritaires pour un domaine donné.
+* Enregistrements A (Address) : Ces enregistrements contiennent les adresses IP associées aux noms de domaine.
+
