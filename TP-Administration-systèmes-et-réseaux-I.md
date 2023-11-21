@@ -619,14 +619,14 @@ zone "." IN {
 
 zone "localhost" IN {
         type master;
-        file "db.local";
+        file "/etc/bind/db.local";
         allow-update { none; };
         notify no;
 };
 
 zone "127.in-addr.arpa" IN {
         type master;
-        file "db.127";
+        file "/etc/bind/db.127";
         allow-update { none; };
         notify no;
 };
@@ -673,3 +673,58 @@ Pour effectuer ces opérations, BIND utilise plusieurs informations :
 * Enregistrements NS (Name Server) : Ces enregistrements indiquent quels serveurs DNS sont autoritaires pour un domaine donné.
 * Enregistrements A (Address) : Ces enregistrements contiennent les adresses IP associées aux noms de domaine.
 
+# TP7 : Configuration d'une zone DNS dans un réseau GNS3
+
+## Mise en place du SOA et de la zone forward
+
+### Configurer le bind du SOA
+`/etc/bind/named.conf`  
+* Ajouter dans options : `allow-query { 192.168.0.0/24; };` qui est la plage d'adresses IP du réseau interne.
+* Et 
+```
+allow-recursion { none; };
+recursion no;
+```
+* Créer le fichier db.woodytoys.lab et ajouter 
+```
+$TTL 86400
+@    IN    SOA    soa.woodytoys.lab.    admin.woodytoys.lab. (
+            2001062501 ; serial
+            21600      ; refresh after 6 hours
+            3600       ; retry after 1 hour
+            604800     ; expire after 1 week
+            86400 )    ; minimum TTL of 1 day
+
+@       IN      NS      soa.woodytoys.lab.
+
+soa     IN      A       192.168.0.2
+resolv  IN      A       192.168.0.1
+dhcp    IN      A       192.168.0.3
+www     IN      A       192.168.0.4
+mail    IN      A       192.168.0.5
+```
+* Ajouter dans le fichier `named.conf` 
+```
+zone "woodytoys.lab" {
+    type master;
+    file "/etc/bin/db.woodytoys.lab";
+};
+```
+* Vérifier la validité des configs avec les utilitaires `named-checkconf` et `named-checkzone woodytoys.lab db.woodytoys.lab`
+* Démarrer le serveur : `named -c /etc/bind/named.conf -g &`
+* Vérifier avec un `dig @192.168.0.2 www.woodytoys.lab` ou `nslookup www.woodytoys.lab 192.168.0.2`
+* Ajouter au résolveur qu'il peut forwarder les requêtes concernant cette zone au serveur SOA : 
+```
+zone "woodytoys.lab" IN {
+	    type forward;
+	    forwarders { 192.168.0.2; };
+	    forward only;
+	};
+```
+* Tester que ça fonctionne : `ping www.woodytoys.lab`
+* Si ça ne va pas, modifier dans le fichier named.conf du résolveur dans la section option : 
+```
+dnssec-validation no; 
+dnssec-enable no;
+```
+**Attention : Désactiver DNSSec est une mauvaise idée en production! Au second semestre, vous devrez l'activer et le configurer dans vos réseaux.**
