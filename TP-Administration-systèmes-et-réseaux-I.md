@@ -728,3 +728,40 @@ dnssec-validation no;
 dnssec-enable no;
 ```
 **Attention : Désactiver DNSSec est une mauvaise idée en production! Au second semestre, vous devrez l'activer et le configurer dans vos réseaux.**
+
+## Mise en place de la zone reverse
+
+### Créer le fichier de zone concernant la zone reverse 0.168.192.in-addr.arpa
+* Créer un fichier db.0.168.192
+```
+$TTL 86400
+
+@       IN      SOA     soa.woodytoys.lab.      admin.woodytoys.lab. (
+                        2023112301      ; Serial
+                        86400           ; Refresh
+                        7200            ; Retry
+                        3600000         ; Expire
+                        86400  )        ; Minimum TTL
+
+@       IN      NS      soa.woodytoys.lab
+
+soa.woodytoys.lab       IN      A       192.168.0.2
+
+1       IN      PTR     resolver.woodytoys.lab.
+2       IN      PTR     soa.woodytoys.lab.
+3       IN      PTR     dhcp.woodytoys.lab.
+4       IN      PTR     www.woodytoys.lab.
+5       IN      PTR     mail.woodytoys.lab.
+
+```
+
+* Dans le fichier named.conf (/etc/bind/named.conf)
+```
+zone "0.168.192.in-addr.arpa" IN {
+        type master;
+        file "/etc/bind/db.0.168.192";
+};
+``` 
+* Vérifier la validité des configs avec les utilitaires `named-checkconf` et `named-checkzone woodytoys.lab db.0.168.192`
+* Démarrer le serveur : `named -c /etc/bind/named.conf -g &`
+* Vérifier avec un `dig -x 192.168.0.2` ou `nslookup 192.168.0.2`
