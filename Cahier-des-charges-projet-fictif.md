@@ -29,10 +29,23 @@ Mme Henrion sera l'utilisatrice principale de la solution développée.
 
 ## 6. Demandes fonctionnelles 
 
-* a. Mme Henrion doit pouvoir ajouter, modifier, et supprimer des produits de sa vitrine en ligne.
-* b. L'interface doit être intuitive, adaptée à un utilisateur sans connaissances techniques.
-* c. Le site doit être accessible via un navigateur web standard.
-* d. Il doit être possible de gérer les stocks des matières premières. (Différentes huiles de bases). Avec une notification lorsque le stock d’un produit est faible.
+### A) Gestion des produits
+* Ajout de produits : Mme Henrion pourra ajouter de nouveaux produits en fournissant des informations telles que le nom du produit, une description, le prix, une image et le niveau de stock initial.
+* Modification des produits : Mme Henrion pourra modifier les détails des produits existants, y compris le nom, la description, le prix, l'image et le niveau de stock.
+* Suppression de produits : Mme Henrion aura la possibilité de supprimer des produits de la vitrine si nécessaire.
+
+### B) Interface intuitive
+* L'interface sera conçue de manière simple et conviviale, avec des menus et des boutons clairs.
+* Des formulaires interactifs faciliteront l'ajout et la modification des produits sans nécessiter de connaissances techniques particulières.
+
+### C) Compatibilité Navigateur
+
+* Le site sera accessible via un navigateur web standard, garantissant une utilisation sans problème sur différentes plateformes et appareils.
+
+### D) Gestion des stocks
+
+* Suivi des stocks : Mme Henrion pourra consulter le niveau de stock actuel de chaque matière première utilisée dans la production d'huiles essentielles.
+* Notification de stock faible : Un système de notification automatique alertera Mme Henrion lorsque le niveau de stock d'une matière première sera bas, l'aidant ainsi à maintenir un inventaire adéquat.
  
 ## 7. Contraintes 
 
