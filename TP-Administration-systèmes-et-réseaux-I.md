@@ -711,9 +711,7 @@ zone "woodytoys.lab" {
 };
 ```
 * Vérifier la validité des configs avec les utilitaires `named-checkconf` et `named-checkzone woodytoys.lab db.woodytoys.lab`
-* Démarrer le serveur : `named -c /etc/bind/named.conf -g &`
-* Vérifier avec un `dig @192.168.0.2 www.woodytoys.lab` ou `nslookup www.woodytoys.lab 192.168.0.2`
-* Ajouter au résolveur qu'il peut forwarder les requêtes concernant cette zone au serveur SOA : 
+* Ajouter au résolveur qu'il doit forwarder les requêtes concernant cette zone au serveur SOA : 
 ```
 zone "woodytoys.lab" IN {
 	    type forward;
@@ -721,6 +719,9 @@ zone "woodytoys.lab" IN {
 	    forward only;
 	};
 ```
+* Démarrer le serveur : `named -c /etc/bind/named.conf -g &`
+* Vérifier avec un `dig @192.168.0.2 www.woodytoys.lab` ou `nslookup www.woodytoys.lab 192.168.0.2`
+
 * Tester que ça fonctionne : `ping www.woodytoys.lab`
 * Si ça ne va pas, modifier dans le fichier named.conf du résolveur dans la section option : 
 ```
@@ -762,6 +763,84 @@ zone "0.168.192.in-addr.arpa" IN {
         file "/etc/bind/db.0.168.192";
 };
 ``` 
+* Ajouter au résolveur qu'il doit forwarder les requêtes concernant cette zone au serveur SOA : 
+```
+zone "0.168.192.in-addr.arpa" IN {
+        type forward;
+        forwarders { 192.168.0.2; };
+        forward only;
+};
+```
 * Vérifier la validité des configs avec les utilitaires `named-checkconf` et `named-checkzone woodytoys.lab db.0.168.192`
 * Démarrer le serveur : `named -c /etc/bind/named.conf -g &`
 * Vérifier avec un `dig -x 192.168.0.2` ou `nslookup 192.168.0.2`
+
+# TP8 : Découverte d'HTTP et d'Apache
+
+## 2. Observation d'HTTP
+
+### Capturez une trace HTTP avec Wireshark :
+**La requête et la réponse**  
+* Le serveur utilise le port 80 (HTTP) et 443 (HTTPS).  
+
+**La méthode de l'en-tête**  
+
+* La méthode (GET, POST, etc.) est généralement spécifiée dans la première ligne de l'en-tête.  
+
+**L'en-tête de la requête, en identifiant et expliquant un maximum de champs**  
+
+* La ligne de requête contient la méthode, l'URI et la version du protocole.   
+* Host: L'hôte auquel la requête est destinée.
+* User-Agent: Informations sur le navigateur ou le client effectuant la requête.
+* Accept: Les types de médias acceptés par le client.
+* Referer: L'URL de la page précédente qui a conduit à cette requête (souvent présent dans les requêtes de navigateur).
+* Cookie: Les cookies envoyés par le client.
+
+**Le statut de la réponse**  
+ * Par exemple : `HTTP/1.1 304 Not Modified`  
+
+**L'en-tête de la réponse, en identifiant et expliquant un maximum de champs**  
+* Server: Le serveur web utilisé par le serveur.
+* Content-Type: Le type de contenu de la réponse (par exemple, text/html, application/json).
+* Content-Length: La longueur du contenu en octets.
+* Set-Cookie: Les cookies que le serveur souhaite définir sur le client.
+* Location: Pour les réponses de redirection, indique l'URL vers laquelle le client doit rediriger.  
+
+**Le contenu éventuel de la requête et de la réponse**  
+* Il faut examiner le payload des paquets pour voir le contenu de la requête et de la réponse. Cela dépend du type de requête (GET, POST, etc.) et la nature de la réponse (HTML, JSON, etc.)  
+
+### 2. Telnet
+* `telnet httpforever.com 80`
+
+### 3. Telnet page d'index du site
+* `telnet neverssl.com 80`
+``` 
+GET / HTTP/1.1
+Host: neverssl.com 
+```
+
+## 3. Découverte d'Apache
+
+### Préparatifs
+
+* Charger des modules dans le dossier /etc/apache2/mods-enabled : `a2enmod "nom_module"`
+
+### Démarrage et test du serveur Apache
+
+* Pour démarrer Apache : `apache2ctl start`
+* Pour vérifier si c'est démarré : `netstat -nltp` et `ps -A`
+* Vérifier si on peut afficher un site depuis un PC client : `links http://www.woodytoys.lab/index.html`
+* Regarder en même temps sur Wireshark
+* La page par défaut d'Apache apparait
+
+### Le serveur Apache
+
+* L'historique des requêtes web sont répertorié dans `/var/log/apache2/access.log`  
+* Afficher les processus sur notre machine : `top` ou `ps aux | grep apache2`
+* Quels sont les parents de ces processus : `ps aux | grep apache2 | awk '{print $2}'` (ID du processus)
+* A quels utilisateurs appartiennent-ils : `ps aux | grep apache2 | awk '{print $1, $2}'` (Nom d'utilisateur et ID du processus)
+* Quels sont les privilèges de ces utilisateurs : `id "nom d'utilisateur"`
+
+***
+
+* Pour connaître la version d'Apache : `telnet localhost 80` et sera affiché `server: Apache/2.4.41 (Ubuntu)` par exemple
