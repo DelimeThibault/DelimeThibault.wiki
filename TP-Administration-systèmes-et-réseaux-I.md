@@ -705,9 +705,9 @@ mail    IN      A       192.168.0.5
 ```
 * Ajouter dans le fichier `named.conf` 
 ```
-zone "woodytoys.lab" {
+zone "woodytoys.lab" IN {
     type master;
-    file "/etc/bin/db.woodytoys.lab";
+    file "/etc/bind/db.woodytoys.lab";
 };
 ```
 * Vérifier la validité des configs avec les utilitaires `named-checkconf` et `named-checkzone woodytoys.lab db.woodytoys.lab`
