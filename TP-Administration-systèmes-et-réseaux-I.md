@@ -654,7 +654,7 @@ logging {
 ```
 * **Lancer le service `named -g`** ou le systemV `service named start`(systemV ne fonctionne pour le DNS perso)
 * Tester à partir d'un poste client : `dig @<IP bind> www.google.com` par ex : `dig @192.168.0.1 www.google.com`
-* Ajouter le résolveur dans le dhcpd `/etc/dhcp/dhcpd.conf` et ajouter `option domain-name-server 192.168.0.1` (qui est l'adresse du résolveur DNS)
+* Ajouter le résolveur dans le dhcpd `/etc/dhcp/dhcpd.conf` et ajouter `option domain-name-servers 192.168.0.1` (qui est l'adresse du résolveur DNS)
 
 ## Fonctionnement de BIND
 
