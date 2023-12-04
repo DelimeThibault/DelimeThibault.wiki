@@ -844,3 +844,64 @@ Host: neverssl.com
 ***
 
 * Pour connaître la version d'Apache : `telnet localhost 80` et sera affiché `server: Apache/2.4.41 (Ubuntu)` par exemple
+
+# TP9 : Configuration Apache
+
+## 2. Configuration Apache minimaliste
+
+### 2. Syntaxe des fichiers de configuration
+
+Pour avoir un résumé de la configuration : `apache2ctl -h`
+
+### 3. Découverte des directives principales et test de la configuration
+**Démarrer apache : `apache2ctl start`**
+
+### 4. Exercice de configuration
+* Faire en sorte que si aucun fichier n'est spécifié dans l'URL, le serveur renvoie le fichier index.html par défaut.  Cela permettra au client d'obtenir une page web lorsqu'il navigue directement sur http://www.woodytoys.lab.   (astuce : Si la directive est refusée, vous devrez problement charger le module dir : "a2enmod dir").  
+
+Dans le fichier /etc/apache2/apache2.conf :
+```# Utiliser le fichier index.html par defaut si aucun fichier n'est specifie dans l'URL
+<Directory /var/www/html>
+        DirectoryIndex index.html
+</Directory>
+
+# Activer le module dir si necessaire
+# a2enmod dir
+```
+
+* Modifier le répertoire de stockage des documents web ("DocumentRoot") pour que le nouveau répertoire soit /home/user/html.  Pour tester : N'oubliez pas de créer le répertoire en question et d'y ajouter un fichier html!  
+
+Dans le fichier /etc/apache2/sites-available/000-default.conf :  
+(à l'emplacement DocumentRoot) Changer le chemin du répertoire.  
+`DocumentRoot /home/user/html`  
+
+Créer le dossier user et html : `mkdir -p user/html/`  
+Créer le fichier index : `touch index.html`  
+redémarrer le service : `apache2ctl restart`
+(ne marche pas chez moi (peut-être voir les perms de fichiers/dossiers))
+
+* Spécifiez une adresse email pour l’administrateur (par ex. la vôtre)  
+Dans le fichier /etc/apache2/sites-available/000-default.conf  
+`ServerAdmin thibaultdelime@gmail.com`
+
+* Indiquer que les fichiers envoyés par défaut pour chaque répertoire sont les fichiers test.html au lieu de index.html  
+Dans le fichier /etc/apache2/sites-available/000-default.conf  
+```
+# Spécifie le fichier par défaut à envoyer
+Dans le fichier /etc/apache2/sites-available/000-default.conf    
+    DirectoryIndex test.html
+```
+* Le serveur ne doit accepter de requêtes que de la part du dircteur :  
+Dans le fichier /etc/apache2/sites-available/000-default.conf  
+```
+<Directory "/home/user/html">
+        Require host nom-du-directeur
+</Directory>
+```
+
+* Le serveur écoute sur les ports 80 et 8080  
+Dans le fichier /etc/apache2/sites-available/000-default.conf  
+Dupliquer la conf et mettre `<VirtualHost *:8080> .. </VirtualHost>`
+
+## 3. Configuration Apache hiérarchique
+ 
