@@ -904,4 +904,22 @@ Dans le fichier /etc/apache2/sites-available/000-default.conf
 Dupliquer la conf et mettre `<VirtualHost *:8080> .. </VirtualHost>`
 
 ## 3. Configuration Apache hiérarchique
- 
+
+* Dans quel fichier est défini le port sur lequel Apache doit écouter ?  
+Etant donnée que dans le fichier /etc/apache2/apache2.conf il y a :
+```
+# Include list of ports to listen on
+Include ports.conf
+```  
+Le fichier est `ports.conf`  
+
+* Comment savoir quels modules sont activés?   
+Dans le dossier `mods-enabled`  
+
+* Qui est l'utilisateur unix utilisé par Apache, et à quel endroit est-il configuré? 
+`/etc/apache2/apache2.conf` et dans `User www-data` par exemple  
+
+* A quel endroit spécifie-t'on le port à utiliser en cas d'activation de SSL ?  
+dans le `/etc/apache2/sites-available/default-ssl.conf`  
+
+
