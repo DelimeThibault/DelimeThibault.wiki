@@ -16,20 +16,20 @@ def pgcd_fraction(num, den):
     return num, den
 
 class Fraction:
-    """Class representing a fraction and operations on it
+    """Classe représentant une fraction et les opérations sur celle-ci
 
-    Author : Thibault Delime
-    Date : December 2022
-    This class allows fraction manipulations through several operations.
+    Auteur : Thibault Delime
+    Date : Décembre 2023
+    Cette classe permet la manipulation des fractions à travers différentes opérations.
     """
 
     def __init__(self, num=0, den=1):
-        """This builds a fraction based on some numerator and denominator.
-        PRE :
+        """Initialise une fraction en fonction d'un numérateur et d'un dénominateur.
+        PRÉ :
             num = numérateur de la fraction
             den = dénominateur de la fraction
-        POST : return une fraction avec le num et le den passé en paramètres
-        RAISES : ZeroDivisionError = le den doit être != de 0.
+        POST : retourne une fraction avec le num et le den passés en paramètres
+        RAISES : ZeroDivisionError = le den doit être différent de 0.
         """
         if den == 0:
             raise ZeroDivisionError("Le dénominateur doit être différent de 0")
@@ -54,12 +54,12 @@ class Fraction:
         """Retourne le dénominateur"""
         return self.__den
 
-    # ------------------ Textual representations ------------------
+    # ------------------ Représentations textuelles ------------------
 
     def __str__(self):
-        """Return a textual representation of the reduced form of the fraction
+        """Renvoie une représentation textuelle de la forme réduite de la fraction
 
-        PRE : /
+        PRÉ : /
         POST : Si le dénominateur vaut 1, on retourne le numérateur. Sinon, num/den (en string)
         """
         if self.denominateur == 1:
@@ -69,12 +69,12 @@ class Fraction:
         return fraction
 
     def as_mixed_number(self):
-        """Return a textual representation of the reduced form of the fraction as a mixed number
+        """Renvoie une représentation textuelle de la forme réduite de la fraction en tant que nombre mixte
 
-        A mixed number is the sum of an integer and a proper fraction
+        Un nombre mixte est la somme d'un entier et d'une fraction propre
 
-        PRE : /
-        POST : Retourne le resultat de la fraction en entier + la reste de la division.
+        PRÉ : /
+        POST : Renvoie le résultat de la fraction en entier + le reste de la division.
         """
         if self.numerateur > self.denominateur:
             entier = int(self.numerateur // self.denominateur)
@@ -96,13 +96,13 @@ class Fraction:
             return -1
         return str(self.numerateur) + "/" + str(self.denominateur)
 
-    # ------------------ Operators overloading ------------------
+    # ------------------ Surcharge des opérateurs ------------------
 
     def __add__(self, other):
-        """Overloading of the + operator for fractions
+        """Surcharge de l'opérateur + pour les fractions
 
-        PRE : other est un object qui contient une fraction que l'on va additionner à la fraction déjà initialisée
-        POST : retourne un object de l'addition des 2 fractions
+        PRÉ : other est un objet qui contient une fraction que l'on va additionner à la fraction déjà initialisée
+        POST : renvoie un objet de l'addition des 2 fractions
         RAISES : TypeError si other n'est pas un objet de la Fraction
         """
         if isinstance(other, Fraction):
@@ -112,10 +112,10 @@ class Fraction:
         raise TypeError
 
     def __sub__(self, other):
-        """Overloading of the - operator for fractions
+        """Surcharge de l'opérateur - pour les fractions
 
-        PRE : other est un object qui contient une fraction que l'on va soustraire à la fraction déjà initialisée
-        POST : retourne un object de la soustraction des 2 fractions
+        PRÉ : other est un objet qui contient une fraction que l'on va soustraire à la fraction déjà initialisée
+        POST : renvoie un objet de la soustraction des 2 fractions
         RAISES : TypeError si other n'est pas un objet de Fraction
         """
         if isinstance(other, Fraction):
@@ -125,10 +125,10 @@ class Fraction:
         raise TypeError
 
     def __mul__(self, other):
-        """Overloading of the * operator for fractions
+        """Surcharge de l'opérateur * pour les fractions
 
-        PRE : other est un object qui contient une fraction que l'on va multiplier à la fraction déjà initialisée
-        POST : retourne un object de la multiplication des 2 fractions
+        PRÉ : other est un objet qui contient une fraction que l'on va multiplier à la fraction déjà initialisée
+        POST : renvoie un objet de la multiplication des 2 fractions
         RAISES : TypeError si other n'est pas un objet de Fraction
         """
         if isinstance(other, Fraction):
@@ -138,10 +138,10 @@ class Fraction:
         raise TypeError
 
     def __truediv__(self, other):
-        """Overloading of the / operator for fractions
+        """Surcharge de l'opérateur / pour les fractions
 
-        PRE : other est un object qui contient une fraction que l'on va diviser à la fraction déjà initialisée
-        POST : retourne un object de la division des 2 fractions
+        PRÉ : other est un objet qui contient une fraction que l'on va diviser à la fraction déjà initialisée
+        POST : renvoie un objet de la division des 2 fractions
         RAISES : ZeroDivisionError, si le num ou den vaut 0
                  et TypeError si other n'est pas un objet de Fraction
         """
@@ -154,10 +154,10 @@ class Fraction:
         raise TypeError
 
     def __pow__(self, other):
-        """Overloading of the ** operator for fractions
-        PRE : other est un object qui contient une fraction que l'on va élever à une puissance à la fraction déjà initialisée
-        POST : retourne un object de la puissance des 2 fractions
-        RAISES : ZeroDivisionError if the numerator is equal to 0
+        """Surcharge de l'opérateur ** pour les fractions
+        PRÉ : other est un objet qui contient une fraction que l'on va élever à une puissance à la fraction déjà initialisée
+        POST : renvoie un objet de la puissance des 2 fractions
+        RAISES : ZeroDivisionError si le numérateur est égal à 0
                  et TypeError si other n'est pas un objet de Fraction
         """
         if self.numerateur == 0:
@@ -169,9 +169,9 @@ class Fraction:
         raise TypeError
 
     def __eq__(self, other):
-        """Overloading of the == operator for fractions
+        """Surcharge de l'opérateur == pour les fractions
 
-        PRE : other est un object qui contient une fraction que l'on va comparer à la fraction déjà initialisée
+        PRÉ : other est un objet qui contient une fraction que l'on va comparer à la fraction déjà initialisée
         POST : True si la fraction est la même, False sinon.
         RAISES : TypeError si other n'est pas un objet de Fraction
         """
@@ -180,54 +180,54 @@ class Fraction:
         raise TypeError
 
     def __float__(self):
-        """Returns the decimal value of the fraction
+        """Retourne la valeur décimale de la fraction
 
-        PRE : /
-        POST : retourne le résultat en décimal de la fraction
+        PRÉ : /
+        POST : renvoie le résultat en décimal de la fraction
         """
         return self.numerateur / self.denominateur
 
-    # ------------------ Properties checking ------------------
+    # ------------------ Vérifications de propriétés ------------------
 
     def is_zero(self):
-        """Check if a fraction's value is 0
+        """Vérifie si la valeur d'une fraction est 0
 
-        PRE : /
-        POST : Renvoi True si la fraction est nulle. False sinon.
+        PRÉ : /
+        POST : Renvoie True si la fraction est nulle. False sinon.
         """
         return bool(self.numerateur == 0)
 
     def is_integer(self):
-        """Check if a fraction is integer (ex : 8/4, 3, 2/2, ...)
+        """Vérifie si une fraction est un entier (ex : 8/4, 3, 2/2, ...)
 
-        PRE : /
-        POST : Renvoi True si le résultat de la fraction est un nombre entier. False sinon.
+        PRÉ : /
+        POST : Renvoie True si le résultat de la fraction est un nombre entier. False sinon.
         """
         return bool(self.numerateur % self.denominateur == 0)
 
     def is_proper(self):
-        """Check if the absolute value of the fraction is < 1
+        """Vérifie si la valeur absolue de la fraction est < 1
 
-        PRE : /
-        POST : Renvoi True si le résultat absolu de la fraction est < 1
+        PRÉ : /
+        POST : Renvoie True si le résultat absolu de la fraction est < 1
         """
         return bool(abs(self.numerateur / self.denominateur) < 1)
 
     def is_unit(self):
-        """Check if a fraction's numerator is 1 in its reduced form
+        """Vérifie si le numérateur d'une fraction est 1 dans sa forme réduite
 
-        PRE : /
-        POST : Renvoi True si le numérateur simplifié vaut 1
+        PRÉ : /
+        POST : Renvoie True si le numérateur simplifié vaut 1
         """
         return bool(self.numerateur == 1)
 
     def is_adjacent_to(self, other):
-        """Check if two fractions differ by a unit fraction
+        """Vérifie si deux fractions diffèrent d'une fraction unitaire
 
-        Two fractions are adjacents if the absolute value of the difference them is a unit fraction
+        Deux fractions sont adjacentes si la valeur absolue de leur différence est une fraction unitaire
 
-        PRE : other est un object qui contient une fraction
-        POST : Renvoi True si c'est adjacent
+        PRÉ : other est un objet qui contient une fraction
+        POST : Renvoie True si c'est adjacent
         RAISES : TypeError si other n'est pas un objet de Fraction
         """
         if isinstance(other, Fraction):
@@ -235,7 +235,7 @@ class Fraction:
         raise TypeError
 
 if __name__ == "__main__":
-    # Initialisation des variables à afficher
+    # Test d'opérations sur les fractions
     fraction1 = Fraction(3, 4)
     fraction2 = Fraction(1, 2)
     addition = fraction1 + fraction2
@@ -245,11 +245,11 @@ if __name__ == "__main__":
     puissance = fraction1 ** Fraction(2, 1)
 
     # Affichage des résultats
-    print(f"Fraction 1: {fraction1}")
-    print(f"Fraction 2: {fraction2}")
-    print(f"Addition: {addition}")
-    print(f"Soustraction: {soustraction}")
-    print(f"Multiplication: {multiplication}")
-    print(f"Division: {division}")
-    print(f"Puissance: {puissance}")
+    print(f"Fraction 1 : {fraction1}")
+    print(f"Fraction 2 : {fraction2}")
+    print(f"Addition : {addition}")
+    print(f"Soustraction : {soustraction}")
+    print(f"Multiplication : {multiplication}")
+    print(f"Division : {division}")
+    print(f"Puissance : {puissance}")
 ```
