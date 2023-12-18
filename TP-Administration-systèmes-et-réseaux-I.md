@@ -922,4 +922,42 @@ Dans le dossier `mods-enabled`
 * A quel endroit spécifie-t'on le port à utiliser en cas d'activation de SSL ?  
 dans le `/etc/apache2/sites-available/default-ssl.conf`  
 
+## Virtual Hosts
 
+### 1. Allez modifier le fichier de zone dans le SOA pour ajouter un RR CNAME permettant de faire pointer le nom blog.woodytoys.lab vers www.woodytoys.lab.  Cela permettra au client de trouver l'adresse IP du site blog.woodytoys.lab. 
+
+* Modifier dans le SOA le fichier db.woodytoys.lab et ajouter en RR CNAME le Blog `blog    IN    A    192.168.0.4`
+
+### 2. Créez un répertoire pour chaque site (www et blog) 
+
+* Créer un dossier dans `/var/log/apache2/www` et `/var/log/apache2/blog`
+* Créer dans `/var/www/html/www` et `var/www/html/blog` un fichier index.html affichant "Bienvenue sur www et Bienvenue sur le blog"
+
+### 3. Créez deux copiues du fichier 000-default.conf, appelées www-woodytoys-lab.conf et blog-woodytoys-lab.conf (`/etc/apache2/sites-available`)
+**Adaptez ces deux fichiers :**
+* Au niveau de la directive ServerName, qui servira à Apache pour associer chaque requête au virtual host correspondant
+
+* Au niveau du répertoire contenant les documents HTML du site
+* Au niveau du répertoire de log.
+
+```
+<VirtualHost *:80>
+    ServerName blog.woodytoys.lab
+    ServerAdmin thibaultdelime@gmail.com
+    DocumentRoot /var/www/html/blog
+
+    ErrorLog /var/log/apache2/blog/error.log
+    CustomLog /var/log/apache2/blog/access.log combined
+</VirtualHost>
+```
+
+### 4. Activez les deux virtual host avec la commande a2ensite. 
+* `a2ensite www-woodytoys-lab`
+* `a2ensite blog-woodytoys-lab`
+
+### 5. Vérifier la configuration
+`apache2ctl -S` ou `apache2ctl configtest`
+
+### 6. Redémarrez le serveur Apache, et testez les deux sites depuis le client
+* `service apache2 restart` (redémarrer tous les services (Resolver & SOA)
+* `links http://blog.woodytoys.lab`
