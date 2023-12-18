@@ -961,3 +961,94 @@ dans le `/etc/apache2/sites-available/default-ssl.conf`
 ### 6. Redémarrez le serveur Apache, et testez les deux sites depuis le client
 * `service apache2 restart` (redémarrer tous les services (Resolver & SOA)
 * `links http://blog.woodytoys.lab`
+
+# TP10 : Configuration d'un serveur mail en SMTP
+
+## 2. Questions théoriques
+
+### 1. Supposons que Alice envoie un email depuis son compte alice@yahoo.com à Bob, qui utilise bob@yahoo.com.  Quels protocoles sont impliqués dans la transmission de cet email? 
+* Protocoles impliqués : SMTP (Simple Mail Transfer Protocol) pour l'envoi de l'email.
+
+### 2. Même question lorsqu’Alice envoie un email à son ami Trudy, trudy@gmail.com
+* Protocoles impliqués : SMTP (Simple Mail Transfer Protocol) pour l'envoi de l'email.
+
+### 3. Trois protocoles sont utilisés pour la transmission du courrier électronique : SMTP, POP et IMAP.  Quel(s) numéro(s) de port utilise chacun d'eux? Sur UDP ou sur TCP?
+* SMTP (Simple Mail Transfer Protocol) : Port 25 (TCP) pour la transmission des emails sortants.
+* POP3 (Post Office Protocol version 3) : Port 110 (TCP) pour la récupération des emails du serveur de messagerie.
+* IMAP (Internet Message Access Protocol) : Port 143 (TCP) pour la gestion et la récupération des emails sur le serveur.
+
+### 4. En utilisant votre client mail favori, envoyez-vous un email contenant une simple ligne.  Après réception, affichez-en la source, et essayez d’expliquer les lignes d’en-tête qui y figurent, en repérant celles qui ont été ajoutées par les serveurs intermédiaires.  Ensuite, refaites l’analyse en envoyant cette fois un email contenant une pièce jointe. 
+* En envoyant un email simple, vous pouvez examiner l'en-tête (header) qui contient des informations telles que les adresses des expéditeurs et des destinataires, la date, le sujet, etc. Les serveurs intermédiaires ajoutent généralement des lignes d'en-tête pour suivre la trajectoire de l'email. En envoyant une pièce jointe, des en-têtes supplémentaires liés à la pièce jointe seront présents.
+
+### 5. La plupart des agents mail permettent d’envoyer des emails à des destinataires en mode «carbon copy» et «blind carbon copy».  Que sont ces deux types d’envoi, et comment sont-ils supportés par les serveurs SMTP? 
+**Carbon Copy (CC) et Blind Carbon Copy (BCC) :**  
+* CC (Copie Carbone) : Lorsque vous envoyez un email en mode CC, les destinataires peuvent voir les adresses des autres personnes qui ont reçu la même copie de l'email.
+* BCC (Blind Carbon Copy) : Lorsque vous envoyez un email en mode BCC, les destinataires ne peuvent pas voir les adresses des autres personnes qui ont reçu la même copie de l'email.
+* Les serveurs SMTP ne sont généralement pas directement impliqués dans la gestion du CC ou BCC. Ces informations sont spécifiées par le client mail de l'expéditeur lors de l'envoi de l'email. Le serveur SMTP se charge simplement de transmettre l'email selon les informations fournies.
+
+## 3. Configuration Postfix
+
+### 1. Fichiers de configuration
+Dans le fichier `/etc/postfix/main.cf`
+
+### 2. Démarrage du serveur
+Pour démarrer le serveur : `postfix start`
+Les processus lancé par la commande postfix start : 
+```
+  1211 ?        00:00:00 master
+  1212 ?        00:00:00 pickup
+  1213 ?        00:00:00 qmgr
+  1214 ?        00:00:00 postlogd
+```
+
+* Les ports utilisés par postfix :  
+```
+Port SMTP (envoi d'emails) : Port 25 (TCP)
+Port SMTP chiffré (TLS/SSL) : Port 465 (TCP)
+Port SMTP alternative (TLS) : Port 587 (TCP)
+```
+
+### 3. Test du serveur
+* Ouvrir une session telnet avec le serveuyr SMTP  
+`telnet mail.woodytoys.lab 25`  
+
+* Commencer la conversation SMPT en envoyant la commande HELO :  
+`HELO mail.woodytoys.lab`  
+
+* Indiquer l'expéditeur en utilisant la commande MAIL FROM :  
+`MAIL FROM: <toto@mail.woodytoys.lab>`  
+
+* Spécifier le destinataire avec RCPT TO :  
+`RCPT TO: <tutu@mail.woodytoys.lab>`  
+
+* Entrez dans le mode de saisie du corps du message avec la commande DATA :  
+`DATA`
+
+* Saisisser le corps du message (par exemple, "Bonjour Tutu, Comment vas-tu?") suivi d'une ligne contenant un seul point (.) pour indiquer la fin du message :  
+```
+Bonjour Tutu,
+Comment vas-tu?
+.
+```
+
+* Terminez la session en tapant "QUIT" :
+`QUIT`
+
+***
+***
+
+* Pour vérifier si l'email est bien arrivé :  
+`/var/mail`  
+
+**Pour vérifier en se connectant à l'utilisateur qui réceptionne le mail :**  
+* Se connecter en tant que tutu :  
+`su - tutu`  
+
+* Exécutez la commande mail pour consulter la boîte aux lettres :  
+`mail`  
+
+* Une liste des emails apparait. Utiliser les touches fléchées pour naviguer dans la liste et sélectionner l'email envoyé en utilisant telnet. Appuyer sur ENTRE pour l'ouvrir  
+
+* Pour envoyer un email en utilisant la commande mail en indiquant le destinataire en paramètre, vous pouvez utiliser la syntaxe suivante :  
+`mail toto@woodytoys.lab`
+
