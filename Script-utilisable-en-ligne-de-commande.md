@@ -13,7 +13,6 @@ Des options supplémentaires sont disponibles, telles que l'ignorance de la cass
 
 ## 3. Sauvegarde des fichiers avant modification :
 Avant d'apporter des modifications, une sauvegarde des fichiers est créée.
-L'utilisateur peut choisir entre une sauvegarde complète ou une sauvegarde incrémentielle.
 
 ## 4. Recherche et Remplacement dans les Fichiers :
 Le script parcourt chaque fichier spécifié.
