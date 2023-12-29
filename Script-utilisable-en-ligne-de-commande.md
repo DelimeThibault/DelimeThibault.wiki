@@ -9,14 +9,13 @@ Les fichiers doivent avoir des extensions spécifiées (par défaut : ".txt").
 ## 2. Configuration des options de recherche et de remplacement :
 L'utilisateur choisit le motif à rechercher dans les fichiers.
 Il spécifie également les mots qui remplaceront le motif précédent.
-Des options supplémentaires sont disponibles, telles que l'ignorance de la casse et le remplacement de toutes les occurrences.
 
 ## 3. Sauvegarde des fichiers avant modification :
 Avant d'apporter des modifications, une sauvegarde des fichiers est créée.
 
 ## 4. Recherche et Remplacement dans les Fichiers :
 Le script parcourt chaque fichier spécifié.
-Les occurrences du motif de recherche sont remplacées par les mots de remplacement, en tenant compte des options choisies.
+Les occurrences du motif de recherche sont remplacées par les mots de remplacement.
 
 ## 5. Journal des Modifications :
 Chaque remplacement est enregistré dans un journal des modifications.
