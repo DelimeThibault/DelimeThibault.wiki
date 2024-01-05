@@ -145,8 +145,8 @@ Cette modification garantit que BIND interprète correctement le nom du serveur 
    ![Capture Correction SOA](https://github.com/DelimeThibault/DelimeThibault/assets/73597301/314340da-39d6-457f-ae73-3b77919ea097)
 
 * Comment valider que le problème est effectivement résolu ?  
-Après la correction, exécutez à nouveau `named-checkzone` pour vérifier la syntaxe du fichier de zone. Vous devriez voir un message indiquant que la zone est correcte.
+Une fois le fichier modifié, on peut exécuter à nouveau `named-checkzone` pour vérifier la syntaxe du fichier de zone. Un message devrait nous indiquer que la zone est correcte.
 
-Essayez ensuite de faire un ping vers le site intranet depuis le poste "Client-1" pour confirmer que le problème est résolu. Les captures Wireshark devraient montrer une communication réussie entre le resolver et le SOA, ainsi qu'une résolution DNS correcte.
+Nous pouvons pour finir faire un ping vers le site intranet depuis le poste "Client-1" pour confirmer que le problème est résolu. Les captures Wireshark montre une communication réussie entre le resolver et le SOA, ainsi qu'une résolution DNS correcte.
    ![Capture Ping Résolu](https://github.com/DelimeThibault/DelimeThibault/assets/73597301/19c96ce4-febb-4a66-a6a0-d12e700fad18)
    ![Capture Wireshark Résolu](https://github.com/DelimeThibault/DelimeThibault/assets/73597301/ab87a64a-fb37-4948-a88f-39a5ef05d93f)
