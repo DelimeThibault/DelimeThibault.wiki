@@ -1,9 +1,7 @@
 # Troubleshooting DNS
 
-Delime  
-Thibault  
-5 Janvier 2024
-2TL1  
+**Delime Thibault 2TL1**  
+**5 Janvier 2024**  
 
 ## Situation 1
 
