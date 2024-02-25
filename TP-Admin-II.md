@@ -125,7 +125,7 @@ Un Volume Docker est un répertoire de l’hôte placé sous contrôle de Docker
 
 ### Vérifier si la modification est faite sur un autre container (sur le port 81)
 
-`docker run  -p 81:81 --name web-volume1-2 --mount source=mon-volume,target=/usr/share/nginx/html/ custom-nginx`
+`docker run  -p 81:80 --name web-volume1-2 --mount source=mon-volume,target=/usr/share/nginx/html/ custom-nginx`
 
 ## **2. Les réseaux Docker**
 
@@ -143,18 +143,18 @@ Par défaut, les containers appartiennent tous au réseau par défaut appelé br
 
 ## 2.2 Réseau définis par l'utilisateur
 
-Créer un nouveau réseau `my-net`  
+### Créer un nouveau réseau `my-net`  
 
 * `docker network create my-net`
 
-Pour vérifier si le réseau est créé  
+### Pour vérifier si le réseau est créé  
 
 * `docker network ls`
 
-Pour vérifier le subnet IP qui a été attribué
+### Pour vérifier le subnet IP qui a été attribué
 * `docker network inspect my-net`
 
-Pour démarrer un container et l'associer à ce réseau
+### Pour démarrer un container et l'associer à ce réseau
 * `docker run --net=my-net --name=web-my-net custom-nginx`
 
 Ce nouveau container peut-il contacter les deux précédents ? **NON**  
@@ -165,9 +165,103 @@ Deux containers du même réseau peuvent se contacter ? **OUI**
 On peut faire un ping sur base du nom du container : `ping web-my-net`  
 
 **Note** Il est possible de définir vous-même les adressages IP des réseaux Docker, lors de leur création :  
-`docker network create --subnet=10.10.10.0/24 custom-network`.  
+* `docker network create --subnet=10.10.10.0/24 custom-network`.  
 De même, il est possible d’assigner une adresse IP spécifique à un container lors de sa création, avec l’option “ip” :  
-`docker run --net my-net --name web-my-net --ip "10.10.10.10" custom-nginx`
+* `docker run --net my-net --name web-my-net --ip "10.10.10.10" custom-nginx`
 
 ## **3. Docker-compose**
+
+Un fichier docker-compose permet de réunir dans un fichier unique tous les paramètres d'une infrastructure Docker comportant plusieurs objets : containers, volumes, réseaux, ...
+
+Voici un exemple de fichier docker-compose.yaml qui regroupe l’ensemble des opérations effectuées dans le début de ce TP : deux containers web sont connectés à un subnet dédiés, et partagent un même volume. Chacun d’eux a un port publié sur l’hôte.
+
+```yml
+version: "3"
+name: tp2
+services:
+  web1:
+    image: custom-nginx  
+    ports:
+      - 80:80    
+    networks:
+      - my-net  
+    volumes: 
+      - web-volume:/usr/share/nginx/html/
+  web2: 
+    image: custom-nginx
+    ports:
+      - 81:80
+    volumes:
+      - web-volume:/usr/share/nginx/html/
+    networks:
+      - my-net
+volumes:
+  web-volume:
+
+networks:
+  my-net: 
+    driver: bridge 
+    ipam: 
+      config: 
+        - subnet: 10.0.1.0/24
+```
+
+### Pour créer et démarrer les conteneurs, les réseaux et les volumes définis dans le fichier docker-compose.yaml :  
+* `docker-compose up`
+
+### Modifier la page `index.html` partagée : `/usr/share/nginx/html` et modifier le fichier index.html.  
+La modification se fait pour les 2 fichiers.
+
+### Pour trouver l'adresse IP des containers :
+* `docker inspect tp2-web1-1 | grep IPAddress`
+* dans le container : `ip addr`  
+
+### Pour tester :  
+* `ping <addr-ip>` ou `ping tp2-web1-1`
+
+## **4. Exercices récapitulatifs**
+
+## 4.1 Mise en application simple
+
+```yaml
+version: "3"
+name: tp2-4
+services:
+  containerA:
+    image: <image_A>
+    networks:
+      - reseau1
+    volumes:
+      - volume1:/app
+      - /chemin/vers/repertoire_partage_sur_hote:/src
+
+  containerB:
+    image: <image_B>
+    networks:
+      - reseau1
+      - reseau2
+    volumes:
+      - volume1:/app1
+      - volume2:/app2
+
+  containerC:
+    image: <image_C>
+    networks:
+      - reseau2
+    volumes:
+      - volume2:/app
+
+networks:
+  reseau1:
+    driver: bridge
+  reseau2:
+    driver: bridge
+
+volumes:
+  volume1:
+  volume2:
+
+```
+
+## **4.3 Exemple du tutoriel Docker**
 
