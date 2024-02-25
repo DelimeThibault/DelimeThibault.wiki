@@ -1,4 +1,4 @@
-# TP1
+# TP 1
 
 ## Prompt pour interagir avec un container
 `docker exec -it <nom-du-container-déjà-lancé> /bin/bash`  
@@ -95,7 +95,7 @@ print(f"Nous sommes le {now.date()} à {now.time()}")
 `docker build -t heure-container .`  
 `docker run heure-container`
 
-# TP2
+# TP 2
 
 ## 1.1 Bind Mount (pour le partage de données avec l’hôte)
 
@@ -264,7 +264,7 @@ volumes:
 ```
 
 ## **4.3 Exemple du tutoriel Docker**
-
+[Lien du Tuto Docker](https://docs.docker.com/compose/gettingstarted/#step-1-define-the-application-dependencies)
 ### Étape 1 : Définir les dépendances de l'application
 
 * Créer un dossier
@@ -349,7 +349,7 @@ services:
 
 * `docker compose up`
 
-* On peut lister les images créé `docker image ls`  
+* On peut lister les images créé `docker image ls` ou `docker images -aq`  
 `redis` et `web` sont dedans normalement  
 ou  
 * `docker inspect <tag or id>`
@@ -387,7 +387,7 @@ Le nouveau volume monte le répertoire du projet (répertoire courant) sur l'hô
 ### Étape 8
 
 * Pour le faire tourner en arrière plan : `docker compose up -d` (detached mode)
-* Pour voir ce qui RUN : `docker compose ps`
+* Pour voir ce qui RUN : `docker compose ps` 
 
 ---
 
@@ -401,3 +401,39 @@ Le nouveau volume monte le répertoire du projet (répertoire courant) sur l'hô
 
 * Pour arrêter et supprimer les containers (`--volumes` pour supprimer les volumes avec) :  
   `docker compose down --volumes`
+
+# TP 3 
+
+## 1. Mise en oeuvre de la procédure de sécurisation proposée par OVH
+[Lien du Tuto OVH](https://help.ovhcloud.com/csm?id=kb_article_view&sysparm_article=KB0047708#aller-plus-loin)
+### Pour se connecter au VPS : 
+`ssh username@IPv4_VPS`
+
+* Pour changer d'utilisateur : `sudo su user` (pour l'utilisateur user)
+* Pour revenir à l'utilisateur précédent : `exit`
+
+* Pour passer en root : `sudo -s`
+* Pour ajouter "user" au groupe "docker" :  
+`sudo usermod -aG docker user`
+* Pour s'assurer que l'utilisateur peut se connecter en SSH :  
+`ssh user@IPv4_VPS`
+
+## 2. Mise en place de l’authentification SSH par clé
+[Lien du Tuto OVH](https://help.ovhcloud.com/csm/fr-dedicated-servers-creating-ssh-keys?id=kb_article_view&sysparm_article=KB0043385#ajouter-des-cles-ssh-a-votre-serveur)
+### Pour générer une clé SSH
+
+* Créer/aller dans le dossier `/users/thibs/.ssh`
+* `ssh-keygen -b 4096`
+Enter jusqu'à la fin
+
+### Pour ajouter une clé SSH sur Serveur
+
+* `ssh-copy-id -i ~/.ssh/id_rsa.pub debian@IPv4_VPS
+
+### Une fois la config finie :
+`ssh vps`
+
+## 3. Prise en main du VPS
+
+
+
