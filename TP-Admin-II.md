@@ -265,3 +265,139 @@ volumes:
 
 ## **4.3 Exemple du tutoriel Docker**
 
+### Étape 1 : Définir les dépendances de l'application
+
+* Créer un dossier
+* Créer un fichier `app.py`
+```py
+import time
+
+import redis
+from flask import Flask
+
+app = Flask(__name__)
+cache = redis.Redis(host='redis', port=6379)
+
+def get_hit_count():
+    retries = 5
+    while True:
+        try:
+            return cache.incr('hits')
+        except redis.exceptions.ConnectionError as exc:
+            if retries == 0:
+                raise exc
+            retries -= 1
+            time.sleep(0.5)
+
+@app.route('/')
+def hello():
+    count = get_hit_count()
+    return 'Hello World! I have been seen {} times.\n'.format(count)
+```
+
+* Créer un fichier `requirements.txt`
+```txt
+flask
+redis
+```
+
+### Étape 2 : Créer un Dockerfile
+```Dockerfile
+# syntax=docker/dockerfile:1
+FROM python:3.10-alpine
+WORKDIR /code
+ENV FLASK_APP=app.py
+ENV FLASK_RUN_HOST=0.0.0.0
+RUN apk add --no-cache gcc musl-dev linux-headers
+COPY requirements.txt requirements.txt
+RUN pip install -r requirements.txt
+EXPOSE 5000
+COPY . .
+CMD ["flask", "run"]
+```
+
+### Explication :
+
+* Construire une image en commençant par l'image Python 3.10.
+* Définir le répertoire de travail à `/code`.
+* Définir les variables d'environnement utilisées par la commande `flask`.
+* Installer gcc et les autres dépendances
+* Copier `requirements.txt` et installer les dépendances de Python.
+* Ajouter des métadonnées à l'image pour décrire que le conteneur écoute sur le port 5000
+* Copier le répertoire courant `.` du projet dans le répertoire de travail `.` de l'image.
+* Définissez la commande par défaut du conteneur à `flask run`.
+
+### Étape 3 : Définir le services dans le fichier Compose
+
+* Créer un fichier `compose.yaml` 
+
+```yaml
+services:
+  web:
+    build: .
+    ports:
+      - "8000:5000"
+  redis:
+    image: "redis:alpine"
+```
+
+* Créer 2 services : web et redis 
+* Le service web utilise une image construite à partir du fichier Docker dans le répertoire actuel. Il lie ensuite le conteneur et la machine hôte au port exposé, 8000. Cet exemple de service utilise le port par défaut du serveur web Flask, 5000.
+* Le service redis utilise une image Redis publique tirée du registre Docker Hub.
+
+### Étape 4 : Construire et lancer l'app avec Compose
+
+* `docker compose up`
+
+* On peut lister les images créé `docker image ls`  
+`redis` et `web` sont dedans normalement  
+ou  
+* `docker inspect <tag or id>`
+
+* Stopper l'appli : `docker compose down` ou CTRL+C
+
+### Étape 5 : Modifier le fichier Compose pour ajouter un Bind Mount
+
+* Modifier le `compose.yaml`
+```yaml
+services:
+  web:
+    build: .
+    ports:
+      - "8000:5000"
+    volumes:
+      - .:/code
+    environment:
+      FLASK_DEBUG: "true"
+  redis:
+    image: "redis:alpine"
+```
+
+Le nouveau volume monte le répertoire du projet (répertoire courant) sur l'hôte vers /code à l'intérieur du conteneur, ce qui vous permet de modifier le code à la volée, sans avoir à reconstruire l'image. La clé d'environnement définit la variable d'environnement FLASK_DEBUG, qui indique à flask run de s'exécuter en mode développement et de recharger le code en cas de modification. Ce mode ne doit être utilisé qu'en développement.
+
+### Étape 6 : Re-construire and lancer l'app avec Compose
+
+* Relancer l'app : `docker compose up`
+
+### Étape 7 : Update l'application
+
+* Changer le message dans `app.py`
+* Refresh la page et voir si la modif s'est bien passé
+
+### Étape 8
+
+* Pour le faire tourner en arrière plan : `docker compose up -d` (detached mode)
+* Pour voir ce qui RUN : `docker compose ps`
+
+---
+
+* Pour voir quelles variables d'environnement sont dispo sur le service web :  
+  `docker compose run web env`
+
+* `docker compose --help`
+
+* Pour stopper lorsqu'on a lancé en détaché (docker compose up -d) :  
+  `docker compose stop`
+
+* Pour arrêter et supprimer les containers (`--volumes` pour supprimer les volumes avec) :  
+  `docker compose down --volumes`
