@@ -61,9 +61,21 @@ Notre service sera accessible sur l’adresse IP de l’hôte, via le port 3000 
 --- 
 ## Images
 
+### Pour construire une image à partir d'un Dockerfile
+
+* `docker build -t <tag> <chemin du Dockerfile>
+
 ### Démarrer un container à partir d'une image
 
 * `docker run <image_name>`
+
+### Pour récupérer une image sur un repo distant
+
+* `docker pull <image_name>`
+
+### Pour partager une image
+
+* `docker push <image_name>`
 
 ### Lister les images téléchargées
 
@@ -72,6 +84,21 @@ Notre service sera accessible sur l’adresse IP de l’hôte, via le port 3000 
 ### Supprimer une image
 
 * `docker rmi <image_name>`
+
+## Dockerfile
+
+### Un fichier Dockerfile est un simple fichier texte listant des commandes. Les principales sont :
+* FROM < image > : Indique l’image de base par dessus laquelle la nouvelle image sera construite.
+* MAINTAINER < nom > : Documente le nom du responsable du fichier
+* RUN < commande >: Indique une commande à exécuter dans la nouvelle couche à rajouter sur le système de fichiers.
+* COPY < src > < dst > : Copie un fichier depuis l’hôte (au départ du répertoire source) vers la destination, à savoir le système de fichiers de l’image
+* ENV < key > < value > : Définit une variable d’environnement pour l’image
+* EXPOSE < port > : Indique que l’application qui tournera dans le container écoutera sur le port indiqué. Cette instruction ne modifie pas le comportement du container ni ne rend le port accessible de l’extérieur. Il s’agit juste d’une documentation de l’existence de cette ouverture de port pour le futur utilisateur de l’image.
+* VOLUME < point de montage > : Indique un répertoire de montage pour un volume. Le nom du volume sera spécifié lors du lancement du container.
+* CMD [< commande >] : Indique quelle commande exécuter au démarrage du container, si aucune commande n’a été indiquée dans le “docker run”
+* ENTRYPOINT [< commande >] : Indique également la commande de démarrage du container. Contrairement à CMD, lorsque ENTRYPOINT est utilisé, lorsque ENTRYPOINT est utilisé, le dernier paramètre du ‘docker run’ ne va pas écraser la commande ENTRYPOINT mais y être concaténé.
+
+
 
 ---
 
