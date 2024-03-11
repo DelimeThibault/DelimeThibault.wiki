@@ -142,3 +142,20 @@ docker run -d \
            mysql:latest
 ```
 
+## Communication réseau
+
+* Les réseaux **bridge**, détaillés plus bas, dont le réseau par défaut
+* Le réseau **“host”**, qui permet d’utiliser directement les fonctionnalités réseaux de l’hôte en supprimant l’isolation réseau.  Cette fonctionnalité est utilisée dans des cas exceptionnels, comme par exemple lorsque l’hôte n’héberge et ne sert que pour un seul container applicatif.  
+* Le réseau **“none”**, qui sert à complètement désactiver le réseau sur un container
+* Les réseaux **“overlay”**, qui sont permettent d’interconnecter des containers tournant sur des hôtes différents.  
+
+```dockerfile
+docker network ls  
+docker network create <name>  
+docker network inspect <name>  
+docker network remove <name>  
+docker network connect <network> <container>  
+docker network disconnect <network> <container>
+```
+
+```dockerfile
