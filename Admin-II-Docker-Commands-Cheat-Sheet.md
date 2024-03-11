@@ -159,3 +159,51 @@ docker network disconnect <network> <container>
 ```
 
 ```dockerfile
+docker volume create db-vol
+docker network create net
+docker run -d \
+	   --name web \
+	   -p 3000:80 \
+	   --mount type=bind,source="$(pwd)"/src,target=/app \
+	   --network=net
+	   nginx
+docker run -d \
+	   --name db \
+	   --mount source=db-vol,target=/var/lib/mysql \
+	   --network=net \
+	   mysql
+```
+
+## Docker-compose
+
+Type de fichier en `.yml`
+
+```yaml
+version: "3" 
+name: app-web-exemple 
+services:
+  web: 
+    image: nginx 
+    ports: 
+      - 3000:80
+    networks: 
+      - net
+    volumes: 
+      - ./src:/app
+  db:
+    image: mysql
+    volumes:
+      - db-data:/var/lib/mysql
+    networks:
+      - net
+    environment: 
+      - MYSQL_ROOT_PASSWORD=my-secure-pwd
+volumes: 
+  db-data:
+networks:
+  net:
+```
+
+Pour lancer l'application :
+
+`docker compose up -d` (-d pour ne pas avoir les logs)
