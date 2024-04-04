@@ -412,7 +412,7 @@ Le nouveau volume monte le répertoire du projet (répertoire courant) sur l'hô
 * Pour changer d'utilisateur : `sudo su user` (pour l'utilisateur user)
 * Pour revenir à l'utilisateur précédent : `exit`
 
-* Pour passer en root : `sudo -s`
+* Pour passer en root : `su debian`
 * Pour ajouter "user" au groupe "docker" :  
 `sudo usermod -aG docker user`
 * Pour s'assurer que l'utilisateur peut se connecter en SSH :  
